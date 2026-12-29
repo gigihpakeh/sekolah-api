@@ -1,0 +1,15 @@
+[Unit]
+Description=Sekolah API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+DynamicUser=yes
+WorkingDirectory=/opt/sekolah-api
+EnvironmentFile=/opt/sekolah-api/.env
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/opt/sekolah-api/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --no-proxy-headers
+Restart=on-failure
+
+[Install]
+WantedBy=multi-user.target

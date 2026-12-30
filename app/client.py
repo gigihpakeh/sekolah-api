@@ -1,9 +1,14 @@
+"""Mengambil halaman dari situs sumber."""
+
 import asyncio
+
 import httpx
+
 from .errors import ApiError
 
 BASE_URL = "https://referensi.data.kemendikdasmen.go.id"
 NOT_FOUND_TEXT = "Data sekolah tidak ditemukan"
+
 
 class SourceClient:
     def __init__(self, timeout: float, transport: httpx.AsyncBaseTransport | None = None):
@@ -12,6 +17,7 @@ class SourceClient:
 
     async def _get(self, path: str, params: dict[str, str] | None = None) -> httpx.Response:
         try:
+            # httpx membatasi waktu per tahap; asyncio.timeout membatasi totalnya.
             async with (
                 asyncio.timeout(self._timeout),
                 httpx.AsyncClient(

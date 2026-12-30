@@ -1,3 +1,5 @@
+"""Membaca dan memeriksa konfigurasi dari environment variable."""
+
 import ipaddress
 import os
 import re
@@ -10,7 +12,11 @@ _ORIGIN = re.compile(r"https?://[a-z0-9.-]+(:\d{1,5})?")
 
 IPNetwork = ipaddress.IPv4Network | ipaddress.IPv6Network
 
+
 class ConfigError(ValueError):
+    """Konfigurasi tidak valid. Pesannya tidak boleh memuat isi API key."""
+
+
 @dataclass(frozen=True)
 class Settings:
     auth_mode: str = "key"
@@ -21,6 +27,7 @@ class Settings:
     trust_proxy: bool = False
     cors_origins: tuple[str, ...] = ()
     upstream_timeout: int = 60
+
 
 def _integer(env: Mapping[str, str], name: str, default: int, low: int, high: int) -> int:
     raw = env.get(name, "").strip()
@@ -34,6 +41,7 @@ def _integer(env: Mapping[str, str], name: str, default: int, low: int, high: in
         raise ConfigError(f"{name} harus antara {low} dan {high}.")
     return value
 
+
 def _boolean(env: Mapping[str, str], name: str, default: bool) -> bool:
     raw = env.get(name, "").strip().lower()
     if not raw:
@@ -41,6 +49,7 @@ def _boolean(env: Mapping[str, str], name: str, default: bool) -> bool:
     if raw not in ("true", "false"):
         raise ConfigError(f"{name} harus true atau false.")
     return raw == "true"
+
 
 def _api_keys(raw: str) -> dict[str, str]:
     keys: dict[str, str] = {}
@@ -65,6 +74,7 @@ def _api_keys(raw: str) -> dict[str, str]:
         keys[name] = key
     return keys
 
+
 def _networks(raw: str) -> tuple[IPNetwork, ...]:
     networks = []
     for entry in (part.strip() for part in raw.split(",")):
@@ -75,6 +85,7 @@ def _networks(raw: str) -> tuple[IPNetwork, ...]:
         except ValueError:
             raise ConfigError(f"ALLOWED_IPS memuat nilai yang tidak valid: {entry}") from None
     return tuple(networks)
+
 
 def _origins(raw: str) -> tuple[str, ...]:
     origins = [part.strip().lower().rstrip("/") for part in raw.split(",") if part.strip()]
@@ -89,6 +100,7 @@ def _origins(raw: str) -> tuple[str, ...]:
                 "Contoh yang benar: https://example.com"
             )
     return tuple(origins)
+
 
 def load_settings(env: Mapping[str, str] | None = None) -> Settings:
     env = os.environ if env is None else env

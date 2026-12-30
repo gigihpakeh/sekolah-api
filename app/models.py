@@ -1,3 +1,5 @@
+"""Membentuk respons JSON."""
+
 from pydantic import BaseModel, Field
 
 
@@ -6,6 +8,7 @@ class WilayahRingkas(BaseModel):
     kecamatan: str | None
     kabupaten: str | None
     provinsi: str | None
+
 
 class SekolahRingkas(BaseModel):
     npsn: str
@@ -17,6 +20,7 @@ class SekolahRingkas(BaseModel):
     wilayah: WilayahRingkas
     alamat: str | None
 
+
 class Meta(BaseModel):
     source_count: int = Field(description="Jumlah baris dari situs sumber")
     filtered_count: int = Field(description="Jumlah setelah disaring, sebelum limit dan offset")
@@ -25,9 +29,11 @@ class Meta(BaseModel):
     truncated: bool = Field(description="true bila sumber mencapai batas 100 baris")
     suggestion: str | None = Field(description="Saran ejaan dari situs sumber")
 
+
 class HasilPencarian(BaseModel):
     data: list[SekolahRingkas]
     meta: Meta
+
 
 class Identitas(BaseModel):
     npsn: str
@@ -42,6 +48,7 @@ class Identitas(BaseModel):
     badan_penyelenggara: str | None
     npbp: str | None
 
+
 class Wilayah(BaseModel):
     alamat: str | None
     rt_rw: str | None
@@ -51,12 +58,14 @@ class Wilayah(BaseModel):
     provinsi: str | None
     kode_pos: str | None
 
+
 class Perizinan(BaseModel):
     nomor_sk: str | None
     tmt_sk: str | None
     tst_sk: str | None
     tanggal_upload: str | None
     url_file: str | None
+
 
 class Akreditasi(BaseModel):
     program: str | None
@@ -65,6 +74,7 @@ class Akreditasi(BaseModel):
     nomor_sk: str | None
     tanggal_sk: str | None
     akhir_sk: str | None
+
 
 class Sarana(BaseModel):
     luas_tanah: str | None
@@ -80,20 +90,24 @@ class Sarana(BaseModel):
     daya_listrik: str | None
     kontinuitas_listrik: str | None
 
+
 class Kontak(BaseModel):
     telepon: str | None
     fax: str | None
     email: str | None
     website: str | None
 
+
 class Lokasi(BaseModel):
     lintang: float | None
     bujur: float | None
+
 
 class Tautan(BaseModel):
     sumber: str
     profil_sekolah: str | None
     ban_pdm: str | None
+
 
 class SekolahDetail(BaseModel):
     identitas: Identitas
@@ -105,12 +119,15 @@ class SekolahDetail(BaseModel):
     lokasi: Lokasi
     tautan: Tautan
 
+
 class HasilDetail(BaseModel):
     data: SekolahDetail
+
 
 class IsiGalat(BaseModel):
     code: str
     message: str
+
 
 class Galat(BaseModel):
     error: IsiGalat

@@ -1,7 +1,14 @@
+"""Mengubah HTML web kemdikbud menjadi data.
+
+Kalau data tidak ditemukan akan memberi response error.
+"""
+
 import logging
 import re
 from dataclasses import dataclass
+
 from selectolax.lexbor import LexborHTMLParser, LexborNode
+
 from . import models
 from .client import BASE_URL
 from .errors import ApiError, upstream_changed
@@ -13,25 +20,31 @@ ACCREDITATION_COLUMNS = [
     "Program/Jurusan", "Akreditasi", "Tahun", "SK Penetapan", "Tanggal SK", "Akhir SK",
 ]
 
+
 @dataclass
 class SearchPage:
     schools: list[models.SekolahRingkas]
     suggestion: str | None
+
 
 def _text(node: LexborNode | None) -> str:
     if node is None:
         return ""
     return " ".join(node.text().replace("↗", " ").split())
 
+
 def _value(node: LexborNode | None) -> str | None:
     text = _text(node)
     return None if text in ("", "-") else text
+
 
 def _columns(table: LexborNode) -> list[str]:
     return [_text(th) for th in table.css("thead th")]
 
 
-# ENDPOINT SEARCH
+# --- Endpoint Search
+
+
 def parse_search(html: str) -> SearchPage:
     tree = LexborHTMLParser(html)
     count_node = tree.css_first(".search-result-count")
@@ -64,6 +77,7 @@ def parse_search(html: str) -> SearchPage:
         raise upstream_changed("jumlah hasil tidak sama dengan isi tabel")
     return SearchPage(schools, suggestion)
 
+
 def _search_row(row: LexborNode) -> models.SekolahRingkas:
     cells = row.css("td")
     if len(cells) != len(SEARCH_COLUMNS):
@@ -94,8 +108,12 @@ def _search_row(row: LexborNode) -> models.SekolahRingkas:
     )
 
 
-# ENDPOINT DETAIL
+# --- Endpoint Detail Sekolah
+
+
 class _Panel:
+    """Pasangan label dan nilai pada satu tab halaman detail."""
+
     def __init__(self, tree: LexborHTMLParser, name: str):
         self.name = name
         node = tree.css_first(f"#detail-panel-{name}")
@@ -128,9 +146,11 @@ class _Panel:
         node = self.node(label)
         return _href(node.css_first("a")) if node is not None else None
 
+
 def _href(node: LexborNode | None) -> str | None:
     href = (node.attributes.get("href") or "").strip() if node is not None else ""
     return href if href.startswith(("https://", "http://")) else None
+
 
 def _location(panel: _Panel) -> models.Lokasi:
     try:
@@ -141,6 +161,7 @@ def _location(panel: _Panel) -> models.Lokasi:
     if latitude == 0 and longitude == 0:
         return models.Lokasi(lintang=None, bujur=None)
     return models.Lokasi(lintang=latitude, bujur=longitude)
+
 
 def _accreditation(tree: LexborHTMLParser) -> tuple[list[models.Akreditasi], str | None]:
     table = tree.css_first("#detail-panel-docs table.detail-table")
@@ -166,6 +187,7 @@ def _accreditation(tree: LexborHTMLParser) -> tuple[list[models.Akreditasi], str
             )
         )
     return items, url
+
 
 def parse_detail(html: str) -> models.SekolahDetail:
     tree = LexborHTMLParser(html)

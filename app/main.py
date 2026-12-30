@@ -1,5 +1,8 @@
+"""Pemain inti lho ya"""
+
 import logging
 from typing import Annotated
+
 import httpx
 from fastapi import APIRouter, Depends, FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
@@ -7,6 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.openapi.utils import get_openapi
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
+
 from . import models, search
 from .client import SourceClient
 from .config import ConfigError, Settings, load_settings
@@ -35,14 +39,17 @@ ERRORS = {
     504: "Situs sumber terlalu lama merespons",
 }
 
+
 def _responses(*extra: tuple[int, str]) -> dict:
     return {
         status: {"model": models.Galat, "description": text}
         for status, text in sorted([*ERRORS.items(), *extra])
     }
 
+
 router = APIRouter(prefix="/v1", dependencies=[Depends(guard)], tags=["Sekolah"])
 RegionFilter = Annotated[str | None, Query(max_length=100)]
+
 
 @router.get("/sekolah", summary="Cari sekolah", responses=_responses())
 async def search_schools(
@@ -214,5 +221,6 @@ def create_app(
 
     app.openapi = openapi
     return app
+
 
 app = create_app()

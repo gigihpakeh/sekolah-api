@@ -1,4 +1,7 @@
+"""Error dikembalikan dengan bentuk seragam."""
+
 from collections.abc import Mapping
+
 
 class ApiError(Exception):
     def __init__(
@@ -9,6 +12,7 @@ class ApiError(Exception):
         self.code = code
         self.message = message
         self.headers = dict(headers or {})
+
 
 def upstream_changed(detail: str) -> ApiError:
     """Struktur halaman sumber tidak dikenali. Jangan pernah dianggap sebagai hasil kosong."""

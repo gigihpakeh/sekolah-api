@@ -1,8 +1,11 @@
 # Sekolah API
 
-API JSON untuk mencari data sekolah di Indonesia. Data diambil langsung dari [Data Referensi Kemendikdasmen](https://referensi.data.kemendikdasmen.go.id) setiap kali diminta, tanpa cache.
 
-> **Proyek tidak resmi.** Tidak berafiliasi dengan Kemendikdasmen. Data adalah milik sumbernya, dan pemakai bertanggung jawab atas penggunaannya, termasuk memeriksa ketentuan situs sumber.
+![Logo](https://referensi.data.kemendikdasmen.go.id/assets/logo-header.webp)
+
+API JSON untuk mencari data sekolah di Indonesia. Data diambil langsung dari [Data Referensi Kemendikdasmen](https://referensi.data.kemendikdasmen.go.id) secara realtime, tanpa cache.
+
+> **Proyek tidak resmi.** Tidak berafiliasi dengan Kemendikdasmen. Data sepenuhnya milik sumbernya, dan pemakai bertanggung jawab atas penggunaannya, termasuk memeriksa ketentuan situs sumber.
 
 Yang bisa dilakukan:
 

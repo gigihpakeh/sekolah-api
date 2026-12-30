@@ -1,21 +1,30 @@
+"""Whitelist IP, API key, dan rate limit."""
+
 import hmac
 import ipaddress
 import logging
 import math
 import time
 from collections.abc import Callable
+
 from fastapi import Request, Response, Security
 from fastapi.security import APIKeyHeader
+
 from .config import Settings
 from .errors import ApiError
 
 logger = logging.getLogger("sekolah_api")
+
 api_key_header = APIKeyHeader(
     name="X-API-Key", auto_error=False, description="Wajib pada AUTH_MODE=key."
 )
+
 IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 
+
 class RateLimiter:
+    """Menghitung permintaan per identitas dalam jendela waktu tetap, di memori proses ini."""
+
     def __init__(self, limit: int, window: int, clock: Callable[[], float] = time.monotonic):
         self.limit = limit
         self.window = window
@@ -24,6 +33,7 @@ class RateLimiter:
         self._next_cleanup = 0.0
 
     def hit(self, identity: str) -> tuple[bool, int, int]:
+        """Mengembalikan (diizinkan, sisa jatah, detik sampai jendela berakhir)."""
         now = self._clock()
         if now >= self._next_cleanup:
             self._entries = {k: v for k, v in self._entries.items() if v[0] > now}
@@ -38,6 +48,7 @@ class RateLimiter:
         self._entries[identity] = (end, count)
         return allowed, self.limit - count, math.ceil(end - now)
 
+
 def client_ip(request: Request, trust_proxy: bool) -> IPAddress | None:
     raw = request.client.host if request.client else ""
     if trust_proxy:
@@ -49,12 +60,14 @@ def client_ip(request: Request, trust_proxy: bool) -> IPAddress | None:
         return None
     return getattr(address, "ipv4_mapped", None) or address
 
+
 def _public_identity(address: IPAddress | None) -> str:
     if address is None:
         return "ip:tidak-dikenal"
     if address.version == 6:
         return f"ip:{ipaddress.ip_network((address, 64), strict=False)}"
     return f"ip:{address}"
+
 
 def _key_name(settings: Settings, provided: str | None) -> str:
     match = None
@@ -66,9 +79,11 @@ def _key_name(settings: Settings, provided: str | None) -> str:
         raise ApiError(401, "INVALID_API_KEY", "Header X-API-Key tidak ada atau salah.")
     return match
 
+
 async def guard(
     request: Request, response: Response, api_key: str | None = Security(api_key_header)
 ) -> None:
+    """Dijalankan sebelum setiap endpoint data: whitelist IP, lalu API key, lalu rate limit."""
     if request.app.state.config_error:
         raise ApiError(503, "CONFIG_ERROR", request.app.state.config_error)
     settings: Settings = request.app.state.settings
